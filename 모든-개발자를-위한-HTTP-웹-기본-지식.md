@@ -29,8 +29,21 @@
 - IP 주소가 바뀌어도 도메인만 있으면 IP 찾을 수 있음
 
 ## URI와 웹 브라우저 요청 흐름
- - URI? URL? URN?
- - HTTP 메시지 전송
+### 💜 URI? URL? URN?
+- URI : 리소스를 식별함
+   -  **`URL`** : Resource Locator (위치를 식별)
+      - scheme://[userinfo@]hose[:port][/path][?query][#fragment]
+      - https://[www.google.com][:443][/search][?q=hello&hl=ko][#html내 북마크]
+   - URN : Resource Name (이름을 식별), 보편화X
+
+### 💜 HTTP 메시지 전송 
+- 웹브라우저가 HTTP 메시지 생성
+   >GET /search?q=hello&hl=ko <br/>HTTP/1.1 Host:www.google.com
+- 소켓 라이브러리를 통해 TCP/IP계층에 전달
+   - TCP/IP 연결(IP, PORT) : syn / syn+ack / syn
+   - 데이터 전달
+- 구글서버에서 요청패킷 확인 후 HTTP 응답 메시지 생성하여 전달
+- 웹 브라우저 HTML 렌더링
 
 ## HTTP 기본
  - 상태유지 / 무상태
