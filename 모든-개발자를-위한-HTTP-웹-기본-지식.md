@@ -46,7 +46,29 @@
 - 웹 브라우저 HTML 렌더링
 
 ## HTTP 기본
- - 상태유지 / 무상태
+### 💜 무상태 프로토콜 (Stateless)
+- 서버가 클라이언트의 상태를 보존하지 않음 
+- 클라이언트가 요청할때부터 필요한 정보를 다 담아서 요청
+- 항상 같은 서버를 유지 할 필요가 없으므로 서버 확장성 높음(스케일 아웃, 수평 확장)
+- 서버 개발자들이 어려워하는 업무
+   - 선착순 이벤트, 명절 KTX예약, .. 같은 시점에 발생하는 대용량 트래픽
+
+### 💜 상태 유지 (Stateful)
+- 로그인한 사용자의 경우 로그인 했다는 상태를 서버에 유지
+- 일반적으로 브라우저 쿠키와 서버 세션 등을 사용해서 상태 유지
+- 상태 유지는 최소한만 사용
+
+### 💜 HTTP 메시지 구조
+- start-line
+   - request-line(요청) : [Method(`GET/POST/PUT/DELETE`)] [/요청대상] [HTTP버전]
+   - status-line(응답) : [HTTP버전] [상태코드(200/400/...)] [이유구문] CRLF
+- header (header-field CRLF)
+   - Host: [주소]
+   - HTTP 전송에 필요한 모든 부가정보
+- empty line (CRLF)
+- message body
+   - 실제 전송할 데이터
+   - HTML문서, 이미지, 영상, JSON, ...
 
 ## HTTP 메서드
  - GET / POST / PUT / PATCH / DELETE
