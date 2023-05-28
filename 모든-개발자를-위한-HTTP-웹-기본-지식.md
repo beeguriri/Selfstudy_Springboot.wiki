@@ -133,7 +133,41 @@
    - 회원삭제 : `POST` /members/{id}/delete  
   
 ## HTTP 상태코드
- - 200 / 300 (리다이렉트) / 400 / 500
+### ✔ 200 (Successful)
+- 200 OK
+- 201 Created : 요청 성공해서 새로운 리소스가 생성됨 (POST)
+- 202 Accepted : 요청이 접수되었으나 처리가 완료되지 않음
+- 204 No Content : 요청을 성공적으로 수행했지만, 응답 페이로드 본문에 보낼 데이터가 없음
+  
+### ✔ 300 (Redirection)
+- 요청을 완료하려면 추가 행동이 필요
+- 웹 브라우저는 300대 응답의 결과에 Location 헤더가 있으면, Location 위치로 자동 이동(Redirect)
+- 영구 리다이렉션 : 특정 리소스의 URI가 영구적으로 이동
+   - 301 Moved Permanently : 리다이렉트 시 GET (본문 제거될 수 있음)
+   - 308 Permanent Redirect : 리다이렉트 시 POST
+- 일시 리다이렉션 : 일시적인 변경 
+   - 302 Found : 리다이렉트 시 GET (본문 제거될 수 있음)
+   - 307 Temporary Redirect : 리다이렉트시 요청 메서드와 본문 유지
+   - 303 See Other : 리다이렉트 시 GET
+   - Post/Redirect/Get (주문 완료 후 주문 내역 화면으로 이동)
+      - POST 주문 후에 주문 결과 화면을 GET 메서드로 리다이렉트(응답 302, 303)
+      - 새로고침해도 결과 화면을 GET으로 조회 (응답 200)
+- 기타 리다이렉션
+   - 304 Not Modified : 캐시를 목적으로 사용 (캐시로 리다이렉트), 응답에 메시지 포함X
+
+### ✔ 400 (Client Error)
+- 오류의 원인이 클라이언트에 있음
+- 클라이언트가 요청을 잘못했으므로 재요청해도 실패함
+- 400 Bad Request : 요청 파라미터가 잘못 되었을때
+- 401 Unauthorized : 클라이언트가 해당 리소스에 대한 인증이 필요함
+- 403 Forbidden : 서버가 요청을 이해했지만 승인을 거부함 (접근권한 불충분)
+- 404 Not Found : 요청 리소스를 찾을 수 없음
+
+### ✔ 500 (Server Error)
+- 오류의 원인이 서버에 있음
+- 재요청 시 성공할 가능성이 있음
+- 500 Internal Server Error
+- 503 Service Unavailable : 서버 일시적 과부하 또는 예정된 작업으로 요청 처리 불가
 
 ## HTTP 헤더
  - 표현 / 협상 / 전송방식 / 쿠키
