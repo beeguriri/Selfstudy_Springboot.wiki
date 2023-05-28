@@ -59,14 +59,14 @@
 - 상태 유지는 최소한만 사용
 
 ### ✔ HTTP 메시지 구조
-- start-line
+- **start-line**
    - request-line(요청) : [Method(`GET/POST/PUT/DELETE`)] [/요청대상] [HTTP버전]
    - status-line(응답) : [HTTP버전] [상태코드(200/400/...)] [이유구문] CRLF
-- header (header-field CRLF)
+- **header** (header-field CRLF)
    - Host: [주소]
    - HTTP 전송에 필요한 모든 부가정보
 - empty line (CRLF)
-- message body
+- **message body**
    - 실제 전송할 데이터
    - HTML문서, 이미지, 영상, JSON, ...
 
@@ -170,6 +170,24 @@
 - 503 Service Unavailable : 서버 일시적 과부하 또는 예정된 작업으로 요청 처리 불가
 
 ## HTTP 헤더
+### ✔ 표현(Representation)
+- 메시지 본문(표현 데이터)을 해석하기 위한 정보
+- 전송과 응답에 둘다 사용
+- Content-Type : 표현 데이터의 형식 (text/html;charset=UTF8, application/json, image/png)
+- Content-Encoding : 표현 데이터의 압축방식(gzip, deflate, identity)
+- Content-Language : 표현 데이터의 자연 언어 (ko, en, en-US)
+- Content-Length : 표현 데이터의 길이 (바이트 단위)  
+  
+### ✔ 협상(Content Negotiation)
+- 클라이언트가 선호하는 표현 요청
+- 요청 시에만 사용
+- Quality Values(q)값 사용, 0~1, 클수록 높은 우선순위, 생략하면 1
+   - Accept-Language: ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7
+
+- General 헤더
+- Request 헤더
+- Response 헤더
+
  - 표현 / 협상 / 전송방식 / 쿠키
 
 ## HTTP 캐시
