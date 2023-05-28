@@ -176,7 +176,7 @@
 - Content-Type : 표현 데이터의 형식 (text/html;charset=UTF8, application/json, image/png)
 - Content-Encoding : 표현 데이터의 압축방식(gzip, deflate, identity)
 - Content-Language : 표현 데이터의 자연 언어 (ko, en, en-US)
-- Content-Length : 표현 데이터의 길이 (바이트 단위)  
+- Content-Length : 표현 데이터의 길이 (바이트 단위)
   
 ### ✔ 협상(Content Negotiation)
 - 클라이언트가 선호하는 표현 요청
@@ -184,11 +184,65 @@
 - Quality Values(q)값 사용, 0~1, 클수록 높은 우선순위, 생략하면 1
    - Accept-Language: ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7
 
-- General 헤더
-- Request 헤더
-- Response 헤더
+### ✔ 전송방식
+- 단순전송: Content-Length:100
+- 압축전송 : Content-Encoding:gzip
+- 분할전송 : Transfer-Encoding:chunked, Content-Length X
+- 범위 전송 : Content-Range:bytes 1001-2000 / 2000
 
- - 표현 / 협상 / 전송방식 / 쿠키
+### ✔ 정보성 헤더
+- referer : 현재 요청된 페이지의 이전 웹 페이지 주소, 유입 경로 분석
+- user-agent : 클라이언트 애플리케이션 정보(Mozilla, AppleWebKit, Chrome, Safari,..)
+- server: 요청을 처리하는 origin 서버의 소프트웨어 정보
+- `host` : 요청에서 사용하는 필수값, 요청한 호스트 정보(도메인)
+- location : 페이지 리다이렉션
+- retry-after : 서비스가 언제까지 불능인지 알려줄 수 있음(503 Service Unavailable)
+- www-authenticate: 리소스 접근 시 필요한 인증방법 정의
+
+### ✔ 쿠키
+- set-cookie : 서버에서 클라이언트로 쿠키 전달(응답)
+   - Expires: 만료일 설정(GMT)
+- cookies : 
+   - 모든 요청에 쿠키 정보 자동 포함
+   - 사용자 로그인 세션관리(세션 id, 인증 토큰), 광고 정보 트래킹
+   - 쿠키 정보는 항상 서버에 전송되므로 네트워크 트래픽 추가 유발
+   - domain=example.org => example.org 및 dev.example.org,.. 에서 사용가능
+   - path=/home => /home 및 /home/level1, /home/level1/lever2에서 사용가능
+   - secure : https인 경우에만 전송
+   - httponly : http전송에만 사용 (Java Script에서 접근 불가), XSS 공격 방지
+   - SameSite : 요청 도메인과 쿠키 설정 도메인이 같은 경우만 쿠키 전송, XSRF 공격 방지
 
 ## HTTP 캐시
- 
+### ✔ 캐시 기본동작
+- cache-control: max-age=60 : 캐시가 유효한 시간 (60초)
+- 서버에 최초 요청 시 응답 결과를 캐시에 저장,
+- 두번째 요청 시 캐시 유효시간 내에 있으면 캐시에서 조회
+- 세번째 요청 시 캐시 시간초과 했을 경우 서버에 재요청, 응답 결과를 캐시에 저장
+- 캐시 유효 시간이 초과하면 서버를 통해 데이터를 다시 조회하고, 캐시를 갱신함
+
+### ✔ 검증 헤더와 조건부 요청 헤더
+- Last-Modified, If-Modified-Since
+   - Last-Modified: 데이터가 마지막에 수정된 시간 (UTC표기법)
+   - 캐시 유효시간 초과 시 서버에 재요청 보낼 때 최종수정일을 같이 보냄(if-modified-since: 최종수정시간)
+   - 서버에서 요청을 받았을 때 최종수정일이 변경되지 않았으면 `304 Not Modified` && HTTP Body 없이 헤더만 전송
+   - 클라이언트는 캐시 메타정보 갱신 후 저장되어있는 데이터 재활용
+   - 서버에서 요청을 받았을 때 최종수정일이 변경되었으면 `200 OK` && 모든 데이터 전송 (Body 포함)
+   - 단점 : 데이터를 수정해서 날짜는 다르지만 데이터 결과가 같을때
+- ETag, If-None-Match
+   - ETag : 캐시용 데이터에 임의의 고유한 버전 이름을 달아둠
+   - 데이터가 변경되면 이 이름을 바꾸어서 변경함 (Hash 다시 생성)
+   - 캐시 제어 로직을 서버에서 완전히 관리
+
+### ✔ 캐시 제어 헤더
+- Cache-Control (캐시 지시어)
+   - max-age : 캐시 유효 시간, 초 단위
+   - no-cache : 데이터는 캐시해도 되시만, 항상 origin 서버에 검증하고 사용
+   - no-store : 데이터에 민감한 정보가 있으므로 저장X
+   - public : 응답이 public 캐시에 저장되어도 됨
+   - private : (기본값)
+   - s-maxage : 프록시 캐시에만 적용되는 유효 시간
+
+### ✔ 캐시 무효화
+- Cache-Control: no-cache, no-store, must-revalidate, Pragma: no-cache
+   - must-revalidate : 캐시만료 후 최초 조회 시 origin 서버에서 검증
+   - Pragma: no-cache : HTTP 1.0 하위 호완
