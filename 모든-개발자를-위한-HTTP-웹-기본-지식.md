@@ -1,12 +1,12 @@
 ## 인터넷 네트워크
-### 💜 IP (Internet Protocol) 
+### ✔ IP (Internet Protocol) 
 - `출발지 IP`, `목적지 IP` 등으로 IP패킷을 만들고 그안에 데이터 넣어서 전송하면 인터넷(노드)를 거쳐 목적지IP(서버)에 도착
 - IP는 바뀔 수 있음
 - 한계
    - 비연결성 : 패킷을 받을 대상이 없거나, 서비스 불능 상태여도 패킷 전송
    - 비신뢰성 : 패킷소실, 패킷 전달 순서 문제 발생
 
-### 💜 TCP(Transmission Control Protocol)
+### ✔ TCP(Transmission Control Protocol)
 - 인터넷 프로토콜 스택의 4계층
    - 애플리케이션 계층 : HTTP, FTP
    - 전송 계층 : TCP, UDP
@@ -19,24 +19,24 @@
    - 전송 순서 보장
 - 참고 : UDP는 IP와 거의 같으나 PORT, 체크섬 정도가 추가되어 있음, 장점은 TCP보다 빠름
 
-### 💜 PORT
+### ✔ PORT
 - 같은 IP 내에 프로세스 구분
 - 0 ~ 65535 할당 (0 ~ 1023은 잘 알려진 포트로 사용하지 않는것이 좋음)
 - HTTP - 80, HTTPS - 443
 
-### 💜 DNS (Domain Name System)
+### ✔ DNS (Domain Name System)
 - 도메인에 IP주소 맵핑
 - IP 주소가 바뀌어도 도메인만 있으면 IP 찾을 수 있음
 
 ## URI와 웹 브라우저 요청 흐름
-### 💜 URI? URL? URN?
+### ✔ URI? URL? URN?
 - URI : 리소스를 식별함
    -  **`URL`** : Resource Locator (위치를 식별)
       - scheme://[userinfo@]hose[:port][/path][?query][#fragment]
       - https://[www.google.com][:443][/search][?q=hello&hl=ko][#html내 북마크]
    - URN : Resource Name (이름을 식별), 보편화X
 
-### 💜 HTTP 메시지 전송 
+### ✔ HTTP 메시지 전송 
 - 웹브라우저가 HTTP 메시지 생성
    >GET /search?q=hello&hl=ko <br/>HTTP/1.1 Host:www.google.com
 - 소켓 라이브러리를 통해 TCP/IP계층에 전달
@@ -46,19 +46,19 @@
 - 웹 브라우저 HTML 렌더링
 
 ## HTTP 기본
-### 💜 무상태 프로토콜 (Stateless)
+### ✔ 무상태 프로토콜 (Stateless)
 - 서버가 클라이언트의 상태를 보존하지 않음 
 - 클라이언트가 요청할때부터 필요한 정보를 다 담아서 요청
 - 항상 같은 서버를 유지 할 필요가 없으므로 서버 확장성 높음(스케일 아웃, 수평 확장)
 - 서버 개발자들이 어려워하는 업무
    - 선착순 이벤트, 명절 KTX예약, .. 같은 시점에 발생하는 대용량 트래픽
 
-### 💜 상태 유지 (Stateful)
+### ✔ 상태 유지 (Stateful)
 - 로그인한 사용자의 경우 로그인 했다는 상태를 서버에 유지
 - 일반적으로 브라우저 쿠키와 서버 세션 등을 사용해서 상태 유지
 - 상태 유지는 최소한만 사용
 
-### 💜 HTTP 메시지 구조
+### ✔ HTTP 메시지 구조
 - start-line
    - request-line(요청) : [Method(`GET/POST/PUT/DELETE`)] [/요청대상] [HTTP버전]
    - status-line(응답) : [HTTP버전] [상태코드(200/400/...)] [이유구문] CRLF
@@ -71,12 +71,67 @@
    - HTML문서, 이미지, 영상, JSON, ...
 
 ## HTTP 메서드
- - GET / POST / PUT / PATCH / DELETE
- - 안전 / 멱등 / 캐시가능
+### ✔ API URI 설계
+- `리소스`와 `행위`를 분리
+- `GET` : /members, /members/{id}
+   - 요청에 body가 없음
+- `POST` : /members/{id}
+   - 요청에 body가 있음
+   - 새 리소스 생성 (등록)
+   - 요청 데이터 처리 (프로세스 처리)
+   - 다른 메서드로 처리하기 애매한 경우
+- `PUT` : /members/{id}
+   - PUT : 리소스 `완전히` 대체, 리소스가 없으면 생성
+   - PATCH : 리소스 `부분변경`
+- `DELETE` : members/{id}
+
+### ✔ HTTP 메서드의 속성
+- 안전(Safe)
+   - 호출해도 리소스를 변경하지 않는다 (`GET`)
+- 멱등(Idempotent)
+   - 몇번을 호출해도 결과가 똑같다 (`GET`, `PUT`, `DELETE`)
+- 캐시가능(Casheable)
+   - 응답 결과 리소스를 캐시해서 사용해도 되는가? 
+   - `GET`, `HEAD` (`POST`, `PATCH` : 실제로는 사용 잘 안함)
 
 ## HTTP 메서드 활용
- - 쿼리 파라미터 / 폼 / API
+### ✔ 데이터 전달방식 (클라이언트 -> 서버)
+- 정적 데이터 조회
+   - 이미지, 정적 텍스트 문서
+- 동적 데이터 조회
+   - 쿼리 파라미터를 통한 전송 (`GET`)
+   - 주로 정렬 필터(검색어)
+- HTML Form 데이터 전송 (`POST`, `GET`)
+   - 메시지 바디를 통한 전송
+   - `POST` : 메시지 바디에 데이터를 넣음
+   - `GET` : URL 경로에 쿼리로 데이터를 넣음
+   - < form action="/save" method="POST" enctype="multipart/form-data">
+- HTTP API 데이터 전송 (`POST`, `PUT`, `PATCH`)
+   - 메시지 바디를 통한 전송
+   - 서버 to 서버
+   - 웹 클라이언트 (AJAX)  
 
+### ✔ HTTP API 설계 예시 [`REST Resource Naming Guide`](https://restfulapi.net/resource-naming/)
+- HTTP API - 컬렉션 (서버가 URI 관리)
+   - `POST 기반` 등록 (회원 등록 시스템)
+      - 클라이언트는 등록 될 리소스의 URI를 모름
+      - `서버`가 새로 등록 된 리소스 URI를 생성해줌
+      - 여기서 컬렉션은 "/members"
+- HTTP API - 스토어 (클라이언트가 URI 관리)
+   - `PUT 기반` 등록 (파일 관리 시스템)
+      - `클라이언트`는 등록 될 리소스의 URI를 알고 있어야 함 "/files/{filename}"
+      - `클라이언트가` 직접 리소스 URI를 지정함
+      - 여기서 스토어는 "/files"
+- HTML FORM 사용 (`GET`, `POST`만 지원)
+   - `컨트롤 URI` (/new, /edit, /delete ...)
+   - 회원목록 : `GET` /members
+   - 회원등록 폼 : `GET` /members/new 
+   - 회원등록 : `POST` /members/new 
+   - 회원조회 : `GET` /members/{id} 
+   - 회원수정 폼 : `GET` /members/{id}/edit 
+   - 회원수정 : `POST` /members/{id}/edit 
+   - 회원삭제 : `POST` /members/{id}/delete  
+  
 ## HTTP 상태코드
  - 200 / 300 (리다이렉트) / 400 / 500
 
